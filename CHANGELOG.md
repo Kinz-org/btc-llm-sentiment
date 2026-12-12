@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project a
 
 ## [Unreleased]
 
+### Added
+- **Backtest significance check.** `scripts/backtest_significance.py` (logic in
+  `src/backtest/significance.py`) gives each strategy a block-bootstrap 95% CI for its
+  Sharpe, the Probabilistic Sharpe Ratio against zero, and the paired-bootstrap
+  probability of beating buy-and-hold. numpy + pandas only. Tests in
+  `tests/test_significance.py`.
+
 ### ️ Security
 - **Pickle deserialization hardening.** All `pickle.load()` calls on committed
   model artifacts now go through `src/utils/safe_pickle.py::safe_load_bundle()`,
