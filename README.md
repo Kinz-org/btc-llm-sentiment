@@ -312,6 +312,30 @@ btc-llm-sentiment/
 | Bi-LSTM            | 1.2052      | 2.18    | -4.06%  |
 | Buy & Hold         | 1.6156      | 2.96    | -12.72% |
 
+### Is the Sharpe real? (significance check)
+
+The test window is only ~110 trading days, so every Sharpe above carries an
+error bar of roughly ±1.5 (annualized). Put numbers on it with:
+
+```bash
+python scripts/backtest_significance.py            # numpy + pandas only, offline
+python scripts/backtest_significance.py --seed 7 --n-boot 5000 --out sig.csv
+```
+
+It reads `outputs/portfolio_values_over_time.csv` and prints, per strategy:
+
+- **Sharpe** - annualized, `mean / std × √252` of daily returns (same convention as the backtesters).
+- **CI low / CI high** - 95% circular block-bootstrap interval. If it contains 0, the strategy is
+  not distinguishable from a zero-Sharpe one on this window.
+- **PSR (SR>0)** - Probabilistic Sharpe Ratio (Bailey & López de Prado, 2012): the probability the
+  true Sharpe is above 0, corrected for skew and fat tails.
+- **P(beat buy_hold)** - paired bootstrap: the share of resamples, drawn on the same days for every
+  strategy, in which the strategy's Sharpe beats buy-and-hold's. Near 50% or below means the model
+  adds nothing over simply holding BTC.
+
+A strategy whose equity never moves (it never takes a position) shows `—`: its Sharpe is undefined, not 0.
+The logic lives in `src/backtest/significance.py` and is covered by `tests/test_significance.py`.
+
 ---
 
 ## SHAP Feature Importance
